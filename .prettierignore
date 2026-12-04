@@ -1,0 +1,6 @@
+.yarn/
+.next/
+node_modules/
+coverage/
+yarn.lock
+supabase/config.jsonc

@@ -1,0 +1,12 @@
+node_modules/
+.yarn/*
+!.yarn/releases
+.next/
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+.env
+.env.*
+!.env.example
+.DS_Store
+.scratch/

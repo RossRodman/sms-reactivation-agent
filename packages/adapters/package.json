@@ -1,0 +1,25 @@
+{
+  "name": "@desk/adapters",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@desk/core": "workspace:*",
+    "kysely": "^0.29.9",
+    "pg": "^8.23.1",
+    "twilio": "^6.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "kysely-codegen": "^0.20.0",
+    "typescript": "~6.0.0"
+  }
+}
