@@ -7,7 +7,8 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "db:types": "kysely-codegen --dialect postgres --env-file ../../.env --include-pattern 'public.*' --date-parser string --type-mapping '{\"int8\":\"number\"}' --out-file src/db/schema.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
