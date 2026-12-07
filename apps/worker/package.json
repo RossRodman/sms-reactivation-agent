@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
     "start": "tsx --env-file-if-exists=../../.env src/main.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "setup:business": "tsx --env-file-if-exists=../../.env src/setup-business.ts",
+    "import:clients": "tsx --env-file-if-exists=../../.env src/import-clients.ts"
   },
   "dependencies": {
     "@desk/adapters": "workspace:*",

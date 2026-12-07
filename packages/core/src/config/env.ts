@@ -42,8 +42,11 @@ export const webEnvSchema = z.object({
   ...publicUrlShape,
 });
 
+export const setupEnvSchema = z.object({ ...databaseShape });
+
 export type WorkerEnv = z.infer<typeof workerEnvSchema>;
 export type WebEnv = z.infer<typeof webEnvSchema>;
+export type SetupEnv = z.infer<typeof setupEnvSchema>;
 
 export class EnvError extends Error {
   override readonly name = 'EnvError';

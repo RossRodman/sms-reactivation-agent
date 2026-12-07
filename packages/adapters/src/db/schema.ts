@@ -54,6 +54,7 @@ export interface Businesses {
   send_from: Generated<string>;
   send_until: Generated<string>;
   slot_minutes: Generated<number>;
+  slug: string;
   sms_footer: Generated<string>;
   timezone: string;
   twilio_from_number: string | null;
