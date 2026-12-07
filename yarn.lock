@@ -78,11 +78,13 @@ __metadata:
     "@desk/core": "workspace:*"
     "@types/node": "npm:^26.6.11"
     "@types/pg": "npm:^8.23.1"
+    csv-parse: "npm:^5.6.0"
     kysely: "npm:^0.29.9"
     kysely-codegen: "npm:^0.20.0"
     pg: "npm:^8.23.1"
     twilio: "npm:^6.3.1"
     typescript: "npm:~6.0.0"
+    zod: "npm:^4.6.7"
   languageName: unknown
   linkType: soft
 
@@ -1711,6 +1713,13 @@ __metadata:
   version: 3.2.4
   resolution: "csstype@npm:3.2.4"
   checksum: 10c0/29568f520e1e47b2e6e88e2cffe3b5369f08c1245c73e69595623cafb38816bd353387e0d665ce4330cfe2c9244f2a4671abe761cbd0b535bc27fab12b6b8a25
+  languageName: node
+  linkType: hard
+
+"csv-parse@npm:^5.6.0":
+  version: 5.6.0
+  resolution: "csv-parse@npm:5.6.0"
+  checksum: 10c0/52f5e6c45359902e0c8e57fc2eeed41366dc6b6d283b495b538dd50c8e8510413d6f924096ea056319cbbb8ed26e111c3a3485d7985c021bcf5abaa9e92425c7
   languageName: node
   linkType: hard
 
