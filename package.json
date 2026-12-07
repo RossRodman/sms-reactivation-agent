@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "db:new": "supabase migration new",
     "db:status": "supabase migration list --remote=\"$DATABASE_URL\"",
-    "db:push": "supabase db push --remote=\"$DATABASE_URL\""
+    "db:push": "supabase db push --remote=\"$DATABASE_URL\"",
+    "db:types": "yarn workspace @desk/adapters db:types && prettier --write packages/adapters/src/db/schema.ts"
   },
   "engines": {
     "node": ">=24"
