@@ -25,6 +25,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ slug:
           name={business.name}
           timezone={business.timezone}
           contactPhone={business.contact_phone ?? ''}
+          slotMinutes={business.slot_minutes}
         />
       </Card>
       <section aria-labelledby="staff-title" className="grid gap-4">

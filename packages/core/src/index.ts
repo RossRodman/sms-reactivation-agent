@@ -1,12 +1,13 @@
 export {
   EnvError,
   bootstrapEnvSchema,
+  calendarEnvSchema,
   parseEnv,
   supabasePublicEnvSchema,
   webEnvSchema,
   workerEnvSchema,
 } from './config/env';
-export type { BootstrapEnv, SupabasePublicEnv, WebEnv, WorkerEnv } from './config/env';
+export type { BootstrapEnv, CalendarEnv, SupabasePublicEnv, WebEnv, WorkerEnv } from './config/env';
 export {
   canAccessBusiness,
   canEditBusiness,
@@ -68,3 +69,5 @@ export { planCampaign } from './campaign/campaign-plan';
 export type { CampaignBlocker, CampaignPlan, CampaignPlanInput } from './campaign/campaign-plan';
 export { campaignSettingsSchema } from './campaign/campaign-settings';
 export type { CampaignSettings } from './campaign/campaign-settings';
+export { computeFreeSlots } from './availability/free-slots';
+export type { FreeSlotsInput, Interval, WorkingWindow } from './availability/free-slots';

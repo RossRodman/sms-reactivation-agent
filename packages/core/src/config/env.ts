@@ -31,6 +31,11 @@ const supabaseSecretShape = {
   ),
 };
 
+const googleShape = {
+  GOOGLE_SERVICE_ACCOUNT_EMAIL: required(z.email()),
+  GOOGLE_PRIVATE_KEY: required(z.string().includes('PRIVATE KEY', 'Expected a PEM private key')),
+};
+
 export const workerEnvSchema = z.object({
   ...databaseShape,
   ...anthropicShape,
@@ -51,6 +56,9 @@ export const bootstrapEnvSchema = z.object({
   ...supabaseSecretShape,
 });
 
+export const calendarEnvSchema = z.object({ ...databaseShape, ...googleShape });
+
+export type CalendarEnv = z.infer<typeof calendarEnvSchema>;
 export type WorkerEnv = z.infer<typeof workerEnvSchema>;
 export type SupabasePublicEnv = z.infer<typeof supabasePublicEnvSchema>;
 export type WebEnv = z.infer<typeof webEnvSchema>;

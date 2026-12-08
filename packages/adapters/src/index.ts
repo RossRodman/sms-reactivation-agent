@@ -29,3 +29,14 @@ export type { OutcomeStats, Period } from './db/dashboard';
 export { AuthAdminError, createAuthAdmin } from './auth/auth-admin';
 export type { AuthAdmin } from './auth/auth-admin';
 export { parseCsv } from './csv/parse-csv';
+export { createGoogleCalendar } from './google/calendar';
+export type {
+  CalendarBusy,
+  CalendarEventInput,
+  GoogleCalendar,
+  GoogleCredentials,
+} from './google/calendar';
+export { listFreeSlots } from './db/availability';
+export type { FreeSlot, FreeSlots } from './db/availability';
+export { bookSlot } from './db/booking';
+export type { BookSlotInput, BookSlotResult } from './db/booking';

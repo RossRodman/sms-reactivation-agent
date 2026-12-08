@@ -10,11 +10,13 @@ export function ProfileForm({
   name,
   timezone,
   contactPhone,
+  slotMinutes,
 }: {
   slug: string;
   name: string;
   timezone: string;
   contactPhone: string;
+  slotMinutes: number;
 }) {
   const { pending, form } = useFormAction(updateProfileAction.bind(null, slug));
   return (
@@ -30,6 +32,17 @@ export function ProfileForm({
           type="tel"
           defaultValue={contactPhone}
           className="font-mono"
+        />
+        <TextField
+          name="slotMinutes"
+          id="slot-minutes"
+          label="Appointment length, min"
+          help="Every booking takes this long (5–480)."
+          type="number"
+          min={5}
+          max={480}
+          defaultValue={slotMinutes}
+          required
         />
       </div>
       <Button type="submit" intent="primary" loading={pending} className="justify-self-end">
