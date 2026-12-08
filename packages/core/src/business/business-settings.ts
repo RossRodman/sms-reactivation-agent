@@ -19,6 +19,7 @@ export const businessProfileSchema = z.object({
   name: nameSchema,
   timezone: timeZoneSchema,
   contactPhone: optionalPhoneSchema,
+  slotMinutes: z.coerce.number().int().min(5).max(480),
 });
 
 export const twilioSenderSchema = z.discriminatedUnion('kind', [

@@ -89,7 +89,12 @@ export async function updateBusinessProfile(
 ): Promise<void> {
   await db
     .updateTable('businesses')
-    .set({ name: profile.name, timezone: profile.timezone, contact_phone: profile.contactPhone })
+    .set({
+      name: profile.name,
+      timezone: profile.timezone,
+      contact_phone: profile.contactPhone,
+      slot_minutes: profile.slotMinutes,
+    })
     .where('id', '=', businessId)
     .execute();
 }

@@ -27,6 +27,7 @@ export async function updateProfileAction(
     name: formText(formData, 'name'),
     timezone: formText(formData, 'timezone'),
     contactPhone: formText(formData, 'contactPhone'),
+    slotMinutes: formText(formData, 'slotMinutes'),
   });
   if (!parsed.success) return invalid(parsed.error);
   await updateBusinessProfile(db(), access.business.id, parsed.data);
