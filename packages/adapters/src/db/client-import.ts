@@ -12,15 +12,32 @@ export type ClientImportResult = {
 
 const BATCH_SIZE = 500;
 
-export async function findBusinessBySlug(
+export class ArchiveCountChangedError extends Error {
+  override readonly name = 'ArchiveCountChangedError';
+
+  constructor(
+    readonly expected: number,
+    readonly actual: number,
+  ) {
+    super(
+      `Expected to archive ${String(expected)} clients, the data now archives ${String(actual)}`,
+    );
+  }
+}
+
+export async function listActiveExternalIds(
   db: Kysely<DB>,
-  slug: string,
-): Promise<{ id: number; timezone: string } | undefined> {
-  return db
-    .selectFrom('businesses')
-    .select(['id', 'timezone'])
-    .where('slug', '=', slug)
-    .executeTakeFirst();
+  businessId: number,
+  source: string,
+): Promise<string[]> {
+  const rows = await db
+    .selectFrom('clients')
+    .select('external_id')
+    .where('business_id', '=', businessId)
+    .where('source', '=', source)
+    .where('archived_at', 'is', null)
+    .execute();
+  return rows.map((row) => row.external_id);
 }
 
 function toRow(businessId: number, source: string, client: ClientRecord) {
@@ -34,6 +51,7 @@ function toRow(businessId: number, source: string, client: ClientRecord) {
     last_service: client.lastService,
     last_staff: client.lastStaff,
     next_appointment_at: client.nextAppointmentAt,
+    sms_consent: client.smsConsent,
   };
 }
 
@@ -42,6 +60,7 @@ async function applyImport(
   businessId: number,
   source: string,
   clients: readonly ClientRecord[],
+  expectedArchived: number,
 ): Promise<number> {
   const externalIds = clients.map((client) => client.externalId);
   const inFile = sql<SqlBool>`external_id = any(${externalIds}::text[])`;
@@ -52,7 +71,12 @@ async function applyImport(
       .where('business_id', '=', businessId)
       .where('source', '=', source)
       .where('archived_at', 'is', null);
-    const archived = await activeOfSource.where(sql<SqlBool>`not ${inFile}`).executeTakeFirst();
+    const archivedResult = await activeOfSource
+      .where(sql<SqlBool>`not ${inFile}`)
+      .executeTakeFirst();
+    const archived = Number(archivedResult.numUpdatedRows);
+    if (archived !== expectedArchived)
+      throw new ArchiveCountChangedError(expectedArchived, archived);
     await activeOfSource.where(inFile).execute();
     for (let start = 0; start < clients.length; start += BATCH_SIZE) {
       const batch = clients
@@ -69,42 +93,49 @@ async function applyImport(
             last_service: eb.ref('excluded.last_service'),
             last_staff: eb.ref('excluded.last_staff'),
             next_appointment_at: eb.ref('excluded.next_appointment_at'),
+            sms_consent: eb.ref('excluded.sms_consent'),
             synced_at: new Date(),
             archived_at: null,
           })),
         )
         .execute();
     }
-    return Number(archived.numUpdatedRows);
+    return archived;
   });
 }
 
 export async function importClients(
   db: Kysely<DB>,
-  input: { businessId: number; source: string; prepared: PreparedClientImport },
+  input: {
+    businessId: number;
+    source: string;
+    prepared: PreparedClientImport;
+    expectedArchived: number;
+  },
 ): Promise<ClientImportResult> {
-  const { businessId, source, prepared } = input;
+  const { businessId, source, prepared, expectedArchived } = input;
   const run = await db
     .insertInto('sync_runs')
     .values({ business_id: businessId, source })
     .returning('id')
     .executeTakeFirstOrThrow();
-  const finish = (status: 'succeeded' | 'failed', errors: unknown[]) =>
+  const finish = (status: 'succeeded' | 'failed', errors: unknown[], archived = 0) =>
     db
       .updateTable('sync_runs')
       .set({
         status,
         accepted: status === 'succeeded' ? prepared.clients.length : 0,
         rejected: prepared.rejected.length,
+        archived,
         errors: JSON.stringify(errors),
-        finished_at: new Date(),
+        finished_at: sql`now()`,
       })
       .where('id', '=', run.id)
       .execute();
   try {
     if (prepared.clients.length === 0) throw new Error('No valid client rows to import');
-    const archived = await applyImport(db, businessId, source, prepared.clients);
-    await finish('succeeded', prepared.rejected);
+    const archived = await applyImport(db, businessId, source, prepared.clients, expectedArchived);
+    await finish('succeeded', prepared.rejected, archived);
     return {
       syncRunId: run.id,
       accepted: prepared.clients.length,

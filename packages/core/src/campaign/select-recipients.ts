@@ -3,12 +3,18 @@ export type CampaignCandidate = {
   lastVisitAt: Date | null;
   nextAppointmentAt: Date | null;
   optedOut: boolean;
+  smsConsent: boolean;
   lastOutreachAt: Date | null;
   hasActiveConversation: boolean;
 };
 
 export type SkipReason =
-  'upcoming_appointment' | 'opted_out' | 'cooldown' | 'active_conversation' | 'daily_limit';
+  | 'no_consent'
+  | 'upcoming_appointment'
+  | 'opted_out'
+  | 'cooldown'
+  | 'active_conversation'
+  | 'daily_limit';
 
 export type RecipientSelection = {
   lapsed: number;
@@ -31,6 +37,7 @@ function skipReason(
 ): Exclude<SkipReason, 'daily_limit'> | null {
   const now = policy.now.getTime();
   if (candidate.optedOut) return 'opted_out';
+  if (!candidate.smsConsent) return 'no_consent';
   if (candidate.hasActiveConversation) return 'active_conversation';
   if (candidate.nextAppointmentAt !== null && candidate.nextAppointmentAt.getTime() > now) {
     return 'upcoming_appointment';
@@ -54,6 +61,7 @@ export function selectRecipients(
       candidate.lastVisitAt !== null && candidate.lastVisitAt.getTime() <= lapsedBefore,
   );
   const skipped: Record<SkipReason, number> = {
+    no_consent: 0,
     upcoming_appointment: 0,
     opted_out: 0,
     cooldown: 0,

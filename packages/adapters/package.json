@@ -13,6 +13,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
     "@desk/core": "workspace:*",
+    "@supabase/supabase-js": "2.120.0",
     "csv-parse": "^5.6.0",
     "kysely": "^0.29.9",
     "pg": "^8.23.1",

@@ -10,6 +10,7 @@ const candidate = (clientId: number, overrides: Partial<CampaignCandidate> = {})
   lastVisitAt: daysAgo(70),
   nextAppointmentAt: null,
   optedOut: false,
+  smsConsent: true,
   lastOutreachAt: null,
   hasActiveConversation: false,
   ...overrides,
@@ -26,12 +27,14 @@ describe('selectRecipients', () => {
         candidate(5, { lastOutreachAt: daysAgo(20) }),
         candidate(6, { nextAppointmentAt: daysAgo(-3) }),
         candidate(7, { lastVisitAt: daysAgo(120) }),
+        candidate(8, { smsConsent: false }),
       ],
       { now, inactivityDays: 60, cooldownDays: 90, dailyLimit: 2 },
     );
     expect(result.recipients).toEqual([2, 1]);
-    expect(result.lapsed).toBe(6);
+    expect(result.lapsed).toBe(7);
     expect(result.skipped).toEqual({
+      no_consent: 1,
       upcoming_appointment: 1,
       opted_out: 1,
       cooldown: 1,

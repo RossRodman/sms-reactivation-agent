@@ -61,6 +61,13 @@ export interface Businesses {
   twilio_messaging_service_sid: string | null;
 }
 
+export interface BusinessMembers {
+  business_id: number;
+  created_at: Generated<Timestamp>;
+  role: Generated<string>;
+  user_id: string;
+}
+
 export interface CampaignRuns {
   business_id: number;
   id: Generated<number>;
@@ -85,6 +92,7 @@ export interface Clients {
   name: string;
   next_appointment_at: Timestamp | null;
   phone_e164: string;
+  sms_consent: Generated<boolean>;
   source: string;
   synced_at: Generated<Timestamp>;
 }
@@ -119,6 +127,11 @@ export interface Messages {
   twilio_sid: string | null;
 }
 
+export interface Operators {
+  created_at: Generated<Timestamp>;
+  user_id: string;
+}
+
 export interface OptOuts {
   business_id: number;
   opted_out_at: Generated<Timestamp>;
@@ -137,6 +150,7 @@ export interface Staff {
 
 export interface SyncRuns {
   accepted: Generated<number>;
+  archived: Generated<number>;
   business_id: number;
   cursor: string | null;
   errors: Generated<Json>;
@@ -166,11 +180,13 @@ export interface WorkingHours {
 
 export interface DB {
   bookings: Bookings;
+  business_members: BusinessMembers;
   businesses: Businesses;
   campaign_runs: CampaignRuns;
   clients: Clients;
   conversations: Conversations;
   messages: Messages;
+  operators: Operators;
   opt_outs: OptOuts;
   staff: Staff;
   sync_runs: SyncRuns;

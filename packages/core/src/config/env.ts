@@ -25,8 +25,10 @@ const supabaseShape = {
   ),
 };
 
-const publicUrlShape = {
-  PUBLIC_BASE_URL: required(z.url({ protocol: /^https?$/ })),
+const supabaseSecretShape = {
+  SUPABASE_SECRET_KEY: required(
+    z.string().startsWith('sb_secret_', 'Expected a secret key (sb_secret_…)'),
+  ),
 };
 
 export const workerEnvSchema = z.object({
@@ -35,18 +37,24 @@ export const workerEnvSchema = z.object({
   ...twilioAuthShape,
 });
 
+export const supabasePublicEnvSchema = z.object({ ...supabaseShape });
+
 export const webEnvSchema = z.object({
   ...databaseShape,
-  ...twilioAuthShape,
   ...supabaseShape,
-  ...publicUrlShape,
+  ...supabaseSecretShape,
 });
 
-export const setupEnvSchema = z.object({ ...databaseShape });
+export const bootstrapEnvSchema = z.object({
+  ...databaseShape,
+  NEXT_PUBLIC_SUPABASE_URL: supabaseShape.NEXT_PUBLIC_SUPABASE_URL,
+  ...supabaseSecretShape,
+});
 
 export type WorkerEnv = z.infer<typeof workerEnvSchema>;
+export type SupabasePublicEnv = z.infer<typeof supabasePublicEnvSchema>;
 export type WebEnv = z.infer<typeof webEnvSchema>;
-export type SetupEnv = z.infer<typeof setupEnvSchema>;
+export type BootstrapEnv = z.infer<typeof bootstrapEnvSchema>;
 
 export class EnvError extends Error {
   override readonly name = 'EnvError';

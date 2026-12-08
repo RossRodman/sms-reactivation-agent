@@ -13,6 +13,7 @@ export async function loadCandidates(
     .select((eb) => [
       'c.id',
       'c.last_visit_at',
+      'c.sms_consent',
       sql<Date | null>`greatest(${eb.ref('c.next_appointment_at')}, ${eb
         .selectFrom('bookings as b')
         .select((sub) => sub.fn.max('b.slot_start').as('value'))
@@ -54,6 +55,7 @@ export async function loadCandidates(
     lastVisitAt: row.last_visit_at,
     nextAppointmentAt: row.next_appointment_at,
     optedOut: Boolean(row.opted_out),
+    smsConsent: row.sms_consent,
     lastOutreachAt: row.last_outreach_at,
     hasActiveConversation: Boolean(row.has_active_conversation),
   }));
