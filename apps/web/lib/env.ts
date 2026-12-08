@@ -1,3 +1,4 @@
+import 'server-only';
 import { parseEnv, webEnvSchema, type WebEnv } from '@desk/core';
 
 let cached: WebEnv | undefined;

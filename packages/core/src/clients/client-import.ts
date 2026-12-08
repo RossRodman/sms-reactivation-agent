@@ -10,16 +10,44 @@ export type ClientRecord = {
   lastService: string | null;
   lastStaff: string | null;
   nextAppointmentAt: Date | null;
+  smsConsent: boolean;
 };
 
 export type RejectedRow = { row: number; externalId: string | null; reason: string };
 
 export type PreparedClientImport = { clients: ClientRecord[]; rejected: RejectedRow[] };
 
+export type ClientImportPreview = {
+  accepted: number;
+  withoutConsent: number;
+  rejected: RejectedRow[];
+  archived: number;
+};
+
 const optionalText = z
   .string()
   .optional()
   .transform((value) => (value === undefined || value.trim() === '' ? null : value.trim()));
+
+const CONSENT_VALUES: Readonly<Record<string, boolean>> = {
+  yes: true,
+  y: true,
+  true: true,
+  '1': true,
+  no: false,
+  n: false,
+  false: false,
+  '0': false,
+};
+
+const consentSchema = z
+  .string({ error: 'sms_consent is required (yes or no)' })
+  .transform((value, ctx) => {
+    const consent = CONSENT_VALUES[value.trim().toLowerCase()];
+    if (consent !== undefined) return consent;
+    ctx.addIssue({ code: 'custom', message: 'sms_consent must be yes or no' });
+    return z.NEVER;
+  });
 
 const rowSchema = z.object({
   external_id: z.string().trim().min(1, 'external_id is required'),
@@ -29,6 +57,7 @@ const rowSchema = z.object({
   last_service: optionalText,
   last_staff: optionalText,
   next_appointment_at: optionalText,
+  sms_consent: consentSchema,
 });
 
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -75,6 +104,7 @@ function toRecord(
     lastService: row.last_service,
     lastStaff: row.last_staff,
     nextAppointmentAt,
+    smsConsent: row.sms_consent,
   };
 }
 
@@ -115,4 +145,17 @@ export function prepareClientImport(
   }
   rejected.sort((a, b) => a.row - b.row);
   return { clients: [...byPhone.values()].map((entry) => entry.client), rejected };
+}
+
+export function previewClientImport(
+  prepared: PreparedClientImport,
+  activeExternalIds: readonly string[],
+): ClientImportPreview {
+  const inFile = new Set(prepared.clients.map((client) => client.externalId));
+  return {
+    accepted: prepared.clients.length,
+    withoutConsent: prepared.clients.filter((client) => !client.smsConsent).length,
+    rejected: prepared.rejected,
+    archived: activeExternalIds.filter((externalId) => !inFile.has(externalId)).length,
+  };
 }

@@ -1,5 +1,5 @@
 import { checkSendWindow } from '../schedule/send-window';
-import { getZonedParts } from '../schedule/zoned-time';
+import { localDateString } from '../schedule/zoned-time';
 
 export type CampaignDueInput = {
   now: Date;
@@ -17,13 +17,8 @@ export type CampaignDue =
 
 const MS_PER_DAY = 86_400_000;
 
-function localDate(now: Date, timeZone: string): string {
-  const { year, month, day } = getZonedParts(now, timeZone);
-  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-}
-
 export function campaignDue(input: CampaignDueInput): CampaignDue {
-  const runOn = localDate(input.now, input.timeZone);
+  const runOn = localDateString(input.now, input.timeZone);
   if (input.lastRunOn !== null && input.lastRunOn >= runOn)
     return { due: false, reason: 'already_ran' };
   const window = { timeZone: input.timeZone, start: input.sendFrom, end: input.sendUntil };

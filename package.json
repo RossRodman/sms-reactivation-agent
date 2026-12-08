@@ -19,8 +19,7 @@
     "db:status": "supabase migration list --remote=\"$DATABASE_URL\"",
     "db:push": "supabase db push --remote=\"$DATABASE_URL\"",
     "db:types": "yarn workspace @desk/adapters db:types && prettier --write packages/adapters/src/db/schema.ts",
-    "setup:business": "yarn workspace @desk/worker setup:business",
-    "import:clients": "yarn workspace @desk/worker import:clients"
+    "create:operator": "yarn workspace @desk/worker create:operator"
   },
   "engines": {
     "node": ">=24"

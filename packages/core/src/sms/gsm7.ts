@@ -13,6 +13,10 @@ export type PreparedSms =
 
 export type PrepareSmsOptions = { maxSegments: number; footer?: string | undefined };
 
+export type Gsm7Change = { from: string; to: string };
+
+export const MAX_SMS_SEGMENTS = 2;
+
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 function isGsm7(text: string): boolean {
@@ -48,6 +52,24 @@ export function sanitizeForGsm7(input: string): SanitizedSms {
   return { text: collapseSpaces(kept), removed };
 }
 
+export function listGsm7Changes(input: string): Gsm7Change[] {
+  const changes: Gsm7Change[] = [];
+  const add = (from: string, to: string) => {
+    if (!changes.some((change) => change.from === from)) changes.push({ from, to });
+  };
+  for (const [pattern, replacement] of CHARACTER_REPLACEMENTS) {
+    for (const match of input.normalize('NFC').matchAll(new RegExp(pattern.source, 'g'))) {
+      add(match[0], replacement);
+    }
+  }
+  for (const { segment } of segmenter.segment(applyReplacements(input))) {
+    if (isGsm7(segment)) continue;
+    const base = stripMarks(segment);
+    add(segment, base !== '' && isGsm7(base) ? base : '');
+  }
+  return changes;
+}
+
 export function countSegments(gsmText: string): number {
   const widths = Array.from(gsmText).map((char) => {
     const width = septetWidth(char);
@@ -71,18 +93,28 @@ export function countSegments(gsmText: string): number {
   return segments;
 }
 
+export function normalizeFooter(footer: string | undefined): string {
+  const tail = footer === undefined ? '' : collapseSpaces(applyReplacements(footer));
+  if (!isGsm7(tail)) {
+    throw new RangeError('footer must contain only GSM-7 characters');
+  }
+  return tail;
+}
+
+export function withFooter(body: string, footer: string | undefined): string {
+  const tail = normalizeFooter(footer);
+  if (body === '') return '';
+  return tail === '' ? body : `${body}\n${tail}`;
+}
+
 export function prepareSmsText(input: string, options: PrepareSmsOptions): PreparedSms {
   const { maxSegments, footer } = options;
   if (!Number.isInteger(maxSegments) || maxSegments < 1) {
     throw new RangeError('maxSegments must be an integer of at least 1');
   }
-  const tail = footer === undefined ? '' : collapseSpaces(applyReplacements(footer));
-  if (!isGsm7(tail)) {
-    throw new RangeError('footer must contain only GSM-7 characters');
-  }
   const { text: body, removed } = sanitizeForGsm7(input);
+  const text = withFooter(body, footer);
   if (body === '') return { ok: false, reason: 'empty', segments: 0, removed };
-  const text = tail === '' ? body : `${body}\n${tail}`;
   const segments = countSegments(text);
   if (segments > maxSegments) return { ok: false, reason: 'too_long', segments, removed };
   return { ok: true, text, segments, removed };
