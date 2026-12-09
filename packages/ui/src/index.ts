@@ -19,3 +19,8 @@ export { KpiCard } from './domain/kpi-card';
 export { Funnel } from './domain/funnel';
 export { SmsEditor, SmsPreview } from './domain/sms-editor';
 export { TimeWindow } from './domain/time-window';
+export { ConversationList } from './domain/conversation-list';
+export type { ConversationListItem } from './domain/conversation-list';
+export { ChatThread } from './domain/chat-thread';
+export type { ChatBubble, ChatEvent } from './domain/chat-thread';
+export type { StatusKey } from './status-map';

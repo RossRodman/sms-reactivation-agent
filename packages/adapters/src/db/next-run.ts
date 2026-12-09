@@ -21,6 +21,21 @@ export type NextRunPreview = {
 
 const MS_PER_DAY = 86_400_000;
 
+export async function selectRunRecipients(
+  db: Kysely<DB>,
+  business: Business,
+  at: Date,
+): Promise<RecipientSelection> {
+  const lapsedBefore = new Date(at.getTime() - business.inactivity_days * MS_PER_DAY);
+  const candidates = await loadCandidates(db, business.id, lapsedBefore);
+  return selectRecipients(candidates, {
+    now: at,
+    inactivityDays: business.inactivity_days,
+    cooldownDays: business.cooldown_days,
+    dailyLimit: business.daily_limit,
+  });
+}
+
 export async function previewNextRun(
   db: Kysely<DB>,
   business: Business,
@@ -40,14 +55,7 @@ export async function previewNextRun(
     lastSuccessfulSyncAt: state.lastSuccessfulSyncAt,
     maxDataAgeDays: business.max_data_age_days,
   });
-  const lapsedBefore = new Date(plan.nextRunAt.getTime() - business.inactivity_days * MS_PER_DAY);
-  const candidates = await loadCandidates(db, business.id, lapsedBefore);
-  const selection = selectRecipients(candidates, {
-    now: plan.nextRunAt,
-    inactivityDays: business.inactivity_days,
-    cooldownDays: business.cooldown_days,
-    dailyLimit: business.daily_limit,
-  });
+  const selection = await selectRunRecipients(db, business, plan.nextRunAt);
   const window = checkSendWindow(now, {
     timeZone: business.timezone,
     start: business.send_from,

@@ -25,6 +25,16 @@ export async function findBusinessBySlug(
   return row === undefined ? undefined : toBusiness(row);
 }
 
+export async function listAutoSendBusinesses(db: Kysely<DB>): Promise<Business[]> {
+  const rows = await db
+    .selectFrom('businesses')
+    .selectAll()
+    .where('auto_send', '=', true)
+    .orderBy('id')
+    .execute();
+  return rows.map(toBusiness);
+}
+
 export type BusinessSummary = {
   id: number;
   slug: string;

@@ -36,10 +36,18 @@ const googleShape = {
   GOOGLE_PRIVATE_KEY: required(z.string().includes('PRIVATE KEY', 'Expected a PEM private key')),
 };
 
+const publicUrlShape = {
+  PUBLIC_BASE_URL: required(
+    z.url({ protocol: /^https?$/ }).transform((value) => value.replace(/\/+$/, '')),
+  ),
+};
+
 export const workerEnvSchema = z.object({
   ...databaseShape,
   ...anthropicShape,
   ...twilioAuthShape,
+  ...googleShape,
+  ...publicUrlShape,
 });
 
 export const supabasePublicEnvSchema = z.object({ ...supabaseShape });
@@ -48,6 +56,8 @@ export const webEnvSchema = z.object({
   ...databaseShape,
   ...supabaseShape,
   ...supabaseSecretShape,
+  TWILIO_AUTH_TOKEN: twilioAuthShape.TWILIO_AUTH_TOKEN,
+  ...publicUrlShape,
 });
 
 export const bootstrapEnvSchema = z.object({

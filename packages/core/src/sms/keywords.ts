@@ -29,7 +29,18 @@ export function resolveInboundKeyword(
   input: { optOutType?: string | undefined; body: string },
   lists: KeywordLists = DEFAULT_KEYWORDS,
 ): KeywordKind | null {
+  return resolveInbound(input, lists)?.kind ?? null;
+}
+
+export type InboundKeyword = { kind: KeywordKind; handledByTwilio: boolean };
+
+export function resolveInbound(
+  input: { optOutType?: string | undefined; body: string },
+  lists: KeywordLists = DEFAULT_KEYWORDS,
+): InboundKeyword | null {
   const optOut = input.optOutType?.trim().toLowerCase();
   const fromTwilio = PRIORITY.find((kind) => kind === optOut);
-  return fromTwilio ?? classifyKeyword(input.body, lists);
+  if (fromTwilio !== undefined) return { kind: fromTwilio, handledByTwilio: true };
+  const kind = classifyKeyword(input.body, lists);
+  return kind === null ? null : { kind, handledByTwilio: false };
 }

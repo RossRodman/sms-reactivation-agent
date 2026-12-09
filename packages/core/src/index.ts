@@ -1,3 +1,4 @@
+export { errorMessage } from './errors';
 export {
   EnvError,
   bootstrapEnvSchema,
@@ -42,8 +43,13 @@ export {
 export type { Gsm7Change, PrepareSmsOptions, PreparedSms, SanitizedSms } from './sms/gsm7';
 export { draftOutreach } from './sms/outreach';
 export type { OutreachDraft } from './sms/outreach';
-export { DEFAULT_KEYWORDS, classifyKeyword, resolveInboundKeyword } from './sms/keywords';
-export type { KeywordKind, KeywordLists } from './sms/keywords';
+export {
+  DEFAULT_KEYWORDS,
+  classifyKeyword,
+  resolveInbound,
+  resolveInboundKeyword,
+} from './sms/keywords';
+export type { InboundKeyword, KeywordKind, KeywordLists } from './sms/keywords';
 export { DEFAULT_REJECTED_PHONE_TYPES, normalizePhone } from './phone/phone';
 export type { NormalizePhoneOptions, NormalizedPhone } from './phone/phone';
 export { checkSendWindow, sendWindowSchema } from './schedule/send-window';
@@ -71,3 +77,28 @@ export { campaignSettingsSchema } from './campaign/campaign-settings';
 export type { CampaignSettings } from './campaign/campaign-settings';
 export { computeFreeSlots } from './availability/free-slots';
 export type { FreeSlotsInput, Interval, WorkingWindow } from './availability/free-slots';
+export { outreachGate, startOfLocalDay } from './campaign/send-gate';
+export type { OutreachGate, OutreachGateInput, OutreachGateReason } from './campaign/send-gate';
+export {
+  MAX_OFFERED_SLOTS,
+  buildReplySchema,
+  fromReplyWire,
+  replyWireSchema,
+} from './agent/reply-schema';
+export type { ReplyDecision, ReplyWire } from './agent/reply-schema';
+export { PARTS_OF_DAY, inPartOfDay, resolveSlotSearch, slotWishSchema } from './agent/slot-wish';
+export type { PartOfDay, SlotSearch, SlotSearchLimits, SlotWish } from './agent/slot-wish';
+export { checkAgentText, containsMoney, containsOptOutLine, moneyTerms } from './agent/reply-guard';
+export type { AgentTextCheck } from './agent/reply-guard';
+export {
+  bookingConfirmation,
+  callUs,
+  formatSlotTime,
+  helpReply,
+  noTimesReply,
+  slotOffer,
+  slotTaken,
+  startReply,
+  stopReply,
+} from './agent/canned-replies';
+export type { SlotLabelInput } from './agent/canned-replies';
