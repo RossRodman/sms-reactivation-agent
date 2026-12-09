@@ -5,9 +5,6 @@ const blankToUndefined = (value: unknown): unknown =>
 
 const required = <T extends z.ZodType>(schema: T) => z.preprocess(blankToUndefined, schema);
 
-const optional = <T extends z.ZodType>(schema: T) =>
-  z.preprocess(blankToUndefined, schema.optional());
-
 const databaseShape = {
   DATABASE_URL: required(z.url({ protocol: /^postgres(ql)?$/ })),
 };
@@ -21,13 +18,6 @@ const twilioAuthShape = {
   TWILIO_AUTH_TOKEN: required(z.string().trim().min(1)),
 };
 
-const twilioSenderShape = {
-  TWILIO_FROM_NUMBER: optional(z.string().regex(/^\+[1-9]\d{6,14}$/, 'Expected E.164')),
-  TWILIO_MESSAGING_SERVICE_SID: optional(
-    z.string().regex(/^MG[0-9a-f]{32}$/i, 'Expected an MG… SID'),
-  ),
-};
-
 const supabaseShape = {
   NEXT_PUBLIC_SUPABASE_URL: required(z.url({ protocol: /^https?$/ })),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: required(
@@ -35,26 +25,54 @@ const supabaseShape = {
   ),
 };
 
-const publicUrlShape = {
-  PUBLIC_BASE_URL: required(z.url({ protocol: /^https?$/ })),
+const supabaseSecretShape = {
+  SUPABASE_SECRET_KEY: required(
+    z.string().startsWith('sb_secret_', 'Expected a secret key (sb_secret_…)'),
+  ),
 };
 
-export const workerEnvSchema = z
-  .object({ ...databaseShape, ...anthropicShape, ...twilioAuthShape, ...twilioSenderShape })
-  .refine((env) => env.TWILIO_FROM_NUMBER ?? env.TWILIO_MESSAGING_SERVICE_SID, {
-    error: 'Set TWILIO_FROM_NUMBER or TWILIO_MESSAGING_SERVICE_SID',
-    path: ['TWILIO_FROM_NUMBER'],
-  });
+const googleShape = {
+  GOOGLE_SERVICE_ACCOUNT_EMAIL: required(z.email()),
+  GOOGLE_PRIVATE_KEY: required(z.string().includes('PRIVATE KEY', 'Expected a PEM private key')),
+};
 
-export const webEnvSchema = z.object({
+const publicUrlShape = {
+  PUBLIC_BASE_URL: required(
+    z.url({ protocol: /^https?$/ }).transform((value) => value.replace(/\/+$/, '')),
+  ),
+};
+
+export const workerEnvSchema = z.object({
   ...databaseShape,
+  ...anthropicShape,
   ...twilioAuthShape,
-  ...supabaseShape,
+  ...googleShape,
   ...publicUrlShape,
 });
 
+export const supabasePublicEnvSchema = z.object({ ...supabaseShape });
+
+export const webEnvSchema = z.object({
+  ...databaseShape,
+  ...supabaseShape,
+  ...supabaseSecretShape,
+  TWILIO_AUTH_TOKEN: twilioAuthShape.TWILIO_AUTH_TOKEN,
+  ...publicUrlShape,
+});
+
+export const bootstrapEnvSchema = z.object({
+  ...databaseShape,
+  NEXT_PUBLIC_SUPABASE_URL: supabaseShape.NEXT_PUBLIC_SUPABASE_URL,
+  ...supabaseSecretShape,
+});
+
+export const calendarEnvSchema = z.object({ ...databaseShape, ...googleShape });
+
+export type CalendarEnv = z.infer<typeof calendarEnvSchema>;
 export type WorkerEnv = z.infer<typeof workerEnvSchema>;
+export type SupabasePublicEnv = z.infer<typeof supabasePublicEnvSchema>;
 export type WebEnv = z.infer<typeof webEnvSchema>;
+export type BootstrapEnv = z.infer<typeof bootstrapEnvSchema>;
 
 export class EnvError extends Error {
   override readonly name = 'EnvError';

@@ -15,9 +15,12 @@
     "typecheck": "yarn workspaces foreach -Ap run typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:integration": "node --env-file=.env ./node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts",
     "db:new": "supabase migration new",
     "db:status": "supabase migration list --remote=\"$DATABASE_URL\"",
-    "db:push": "supabase db push --remote=\"$DATABASE_URL\""
+    "db:push": "supabase db push --remote=\"$DATABASE_URL\"",
+    "db:types": "yarn workspace @desk/adapters db:types && prettier --write packages/adapters/src/db/schema.ts",
+    "create:operator": "yarn workspace @desk/worker create:operator"
   },
   "engines": {
     "node": ">=24"
