@@ -1,0 +1,5 @@
+external_id,name,phone,last_visit_at,last_service,last_staff,next_appointment_at,sms_consent
+c-001,Mike,+380 67 123 0111,2026-10-01,Fade,Sam,,yes
+c-002,Ann,+380 63 123 0122,2026-09-10,Beard trim,Sam,,yes
+c-003,Tom,+380 50 123 0133,2026-11-19,Fade,Sam,,no
+c-004,Kim,+380 93 123 0144,2026-07-31,Haircut,Sam,2026-12-12,no
