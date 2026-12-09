@@ -1,7 +1,13 @@
 import type { Kysely } from 'kysely';
 import type { DB } from './schema';
 
-export type OutcomeStats = { sent: number; replied: number; booked: number };
+export type OutcomeStats = {
+  sent: number;
+  delivered: number;
+  replied: number;
+  booked: number;
+  optedOut: number;
+};
 
 export type Period = { from: Date; to: Date };
 
@@ -10,14 +16,24 @@ export async function loadOutcomeStats(
   businessId: number,
   period: Period,
 ): Promise<OutcomeStats> {
-  const [sent, replied, booked] = await Promise.all([
+  const [sent, delivered, replied, booked, optedOut] = await Promise.all([
     db
       .selectFrom('messages')
       .select((eb) => eb.fn.countAll<string>().as('n'))
       .where('business_id', '=', businessId)
       .where('direction', '=', 'out')
       .where('purpose', '=', 'outreach')
-      .where('status', 'in', ['sent', 'delivered'])
+      .where('status', 'in', ['sent', 'delivered', 'undelivered'])
+      .where('sent_at', '>=', period.from)
+      .where('sent_at', '<', period.to)
+      .executeTakeFirstOrThrow(),
+    db
+      .selectFrom('messages')
+      .select((eb) => eb.fn.countAll<string>().as('n'))
+      .where('business_id', '=', businessId)
+      .where('direction', '=', 'out')
+      .where('purpose', '=', 'outreach')
+      .where('status', '=', 'delivered')
       .where('sent_at', '>=', period.from)
       .where('sent_at', '<', period.to)
       .executeTakeFirstOrThrow(),
@@ -45,6 +61,19 @@ export async function loadOutcomeStats(
       .where('created_at', '>=', period.from)
       .where('created_at', '<', period.to)
       .executeTakeFirstOrThrow(),
+    db
+      .selectFrom('opt_outs')
+      .select((eb) => eb.fn.countAll<string>().as('n'))
+      .where('business_id', '=', businessId)
+      .where('opted_out_at', '>=', period.from)
+      .where('opted_out_at', '<', period.to)
+      .executeTakeFirstOrThrow(),
   ]);
-  return { sent: Number(sent.n), replied: Number(replied.n), booked: Number(booked.n) };
+  return {
+    sent: Number(sent.n),
+    delivered: Number(delivered.n),
+    replied: Number(replied.n),
+    booked: Number(booked.n),
+    optedOut: Number(optedOut.n),
+  };
 }

@@ -60,3 +60,32 @@ export async function loadCandidates(
     hasActiveConversation: Boolean(row.has_active_conversation),
   }));
 }
+
+export type DraftClient = {
+  id: number;
+  name: string;
+  lastVisitAt: Date | null;
+  lastService: string | null;
+  lastStaff: string | null;
+};
+
+export async function loadDraftClients(
+  db: Kysely<DB>,
+  businessId: number,
+  ids: readonly number[],
+): Promise<DraftClient[]> {
+  if (ids.length === 0) return [];
+  const rows = await db
+    .selectFrom('clients')
+    .select(['id', 'name', 'last_visit_at', 'last_service', 'last_staff'])
+    .where('business_id', '=', businessId)
+    .where('id', 'in', ids)
+    .execute();
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    lastVisitAt: row.last_visit_at,
+    lastService: row.last_service,
+    lastStaff: row.last_staff,
+  }));
+}

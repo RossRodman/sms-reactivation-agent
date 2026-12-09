@@ -3,8 +3,10 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { parseEnv, supabasePublicEnvSchema } from '@desk/core';
 
 const PUBLIC_PATHS = ['/login'];
+const WEBHOOK_PREFIX = '/api/twilio/';
 
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith(WEBHOOK_PREFIX)) return NextResponse.next();
   const env = parseEnv(supabasePublicEnvSchema, process.env);
   let response = NextResponse.next({ request });
   const supabase = createServerClient(

@@ -37,7 +37,9 @@ export function ConsoleShell({
     <div className="flex min-h-screen">
       <AppNav
         target={
-          business === undefined ? { kind: 'operator' } : { kind: 'business', slug: business.slug }
+          business === undefined
+            ? { kind: 'operator' }
+            : { kind: 'business', slug: business.slug, showConversations: !readOnly }
         }
         context={
           business === undefined ? null : <BusinessCard viewer={viewer} business={business} />

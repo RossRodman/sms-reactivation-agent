@@ -1,3 +1,4 @@
+import { errorMessage } from '@desk/core';
 import { JWT } from 'google-auth-library';
 import { z } from 'zod';
 import type { Interval } from '@desk/core';
@@ -74,10 +75,10 @@ export function createGoogleCalendar(credentials: GoogleCredentials): GoogleCale
       const result = new Map<string, CalendarBusy>();
       for (let i = 0; i < calendarIds.length; i += MAX_CALENDARS_PER_QUERY) {
         const chunk = calendarIds.slice(i, i + MAX_CALENDARS_PER_QUERY);
-        const outcome = await queryChunk(chunk, range).catch((): CalendarBusy => ({
-          ok: false,
-          reason: 'request_failed',
-        }));
+        const outcome = await queryChunk(chunk, range).catch((error: unknown): CalendarBusy => {
+          console.error('[calendar] freeBusy failed:', errorMessage(error));
+          return { ok: false, reason: 'request_failed' };
+        });
         for (const id of chunk) {
           result.set(id, 'ok' in outcome ? outcome : (outcome.get(id) ?? MISSING));
         }

@@ -6,6 +6,7 @@ import { Card, CardHeader, EmptyState } from '@desk/ui';
 import { PageHeader } from '@/components/page-header';
 import { requireOperator } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { serverEnv } from '@/lib/env';
 import { OwnerForm } from './owner-form';
 import { SenderForm } from './sender-form';
 
@@ -19,6 +20,7 @@ export default async function ManageBusinessPage({
   const business = await findBusinessBySlug(db(), slug);
   if (business === undefined) notFound();
   const owners = await listOwners(db(), business.id);
+  const baseUrl = serverEnv().PUBLIC_BASE_URL;
   return (
     <>
       <PageHeader
@@ -45,6 +47,15 @@ export default async function ManageBusinessPage({
             title="Twilio sender"
             description="One phone number or one Messaging Service. Without a sender nothing is sent."
           />
+          <p className="text-small text-text-muted">Twilio webhooks for this sender (HTTP POST):</p>
+          <ul className="grid gap-1 text-small">
+            <li>
+              Incoming messages: <code className="font-mono">{baseUrl}/api/twilio/sms</code>
+            </li>
+            <li>
+              Delivery status: <code className="font-mono">{baseUrl}/api/twilio/status</code>
+            </li>
+          </ul>
           <SenderForm
             slug={business.slug}
             fromNumber={business.twilio_from_number}

@@ -1,12 +1,21 @@
 'use client';
 
-import { Building2, LayoutDashboard, Megaphone, RefreshCcw, Settings, Users } from 'lucide-react';
+import {
+  Building2,
+  LayoutDashboard,
+  Megaphone,
+  MessagesSquare,
+  RefreshCcw,
+  Settings,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, use, type ReactNode } from 'react';
 import { MobileNav, Sidebar, type NavItem, type SidebarProps } from '@desk/ui';
 
-export type NavTarget = { kind: 'business'; slug: string } | { kind: 'operator' };
+export type NavTarget =
+  { kind: 'business'; slug: string; showConversations: boolean } | { kind: 'operator' };
 
 function navItems(target: NavTarget, pathname: string): NavItem[] {
   const defs =
@@ -25,6 +34,16 @@ function navItems(target: NavTarget, pathname: string): NavItem[] {
             icon: Megaphone,
             exact: false,
           },
+          ...(target.showConversations
+            ? [
+                {
+                  href: `/businesses/${target.slug}/conversations`,
+                  label: 'Conversations',
+                  icon: MessagesSquare,
+                  exact: false,
+                },
+              ]
+            : []),
           {
             href: `/businesses/${target.slug}/clients`,
             label: 'Clients',

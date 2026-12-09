@@ -1,4 +1,4 @@
-import { CalendarCheck, MessageSquareReply, Send } from 'lucide-react';
+import { Ban, CalendarCheck, MessageSquareReply, Send } from 'lucide-react';
 import Link from 'next/link';
 import { z } from 'zod';
 import { loadOutcomeStats } from '@desk/adapters';
@@ -57,7 +57,7 @@ export default async function DashboardPage({
           <span className="font-mono">({business.timezone})</span>
         </span>
       </div>
-      <div className="grid gap-6 sm:grid-cols-3">
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
           label="Sent"
           value={stats.sent}
@@ -81,6 +81,12 @@ export default async function DashboardPage({
           tone="success"
           foot="Confirmed bookings in the calendar"
         />
+        <KpiCard
+          label="Opted out"
+          value={stats.optedOut}
+          icon={Ban}
+          foot="Clients who asked to stop receiving texts"
+        />
       </div>
       <Card className="grid gap-5" aria-labelledby="funnel-title">
         <CardHeader
@@ -99,6 +105,7 @@ export default async function DashboardPage({
           <Funnel
             steps={[
               { label: 'Sent', value: stats.sent },
+              { label: 'Delivered', value: stats.delivered },
               { label: 'Replied', value: stats.replied },
               { label: 'Booked', value: stats.booked },
             ]}
